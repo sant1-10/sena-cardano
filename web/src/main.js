@@ -21,7 +21,9 @@ function linkTx(hash) {
   return `<a href="${EXPLORER}${hash}" target="_blank" rel="noopener">${hash.slice(0, 12)}…</a>`;
 }
 function errorTexto(e) {
-  const m = e?.info || e?.message || String(e);
+  console.error(e);
+  const m = [e?.code !== undefined ? `[${e.code}]` : "", e?.info || e?.message || (typeof e === "object" ? JSON.stringify(e) : String(e))].join(" ").trim();
+  if (/resolve|unknown input|not found in utxo|InputsNotFound/i.test(m)) return m + " — Tu billetera todavía no sincronizó esos fondos: esperá a que Lace muestre el saldo y probá de nuevo.";
   if (/collateral/i.test(m)) return m + " — Activá el colateral en tu billetera (Lace: Configuración > Colateral).";
   if (/declined|cancel|refused/i.test(m)) return "Firma cancelada en la billetera.";
   return m;
