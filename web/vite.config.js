@@ -5,6 +5,14 @@ import { nodePolyfills } from "vite-plugin-node-polyfills";
 const shim = (name) =>
   fileURLToPath(new URL(`./node_modules/vite-plugin-node-polyfills/shims/${name}/dist/index.js`, import.meta.url));
 
+const koiosProxy = {
+  "/koios": {
+    target: "https://preview.koios.rest",
+    changeOrigin: true,
+    rewrite: (path) => path.replace(/^\/koios/, ""),
+  },
+};
+
 // Mesh usa Buffer y otras APIs de Node: los polyfills las agregan al navegador.
 // La biblioteca de la seña vive en ../off-chain; `dedupe` hace que Mesh se tome
 // siempre de web/node_modules, y los alias permiten resolver los shims desde ahí.
@@ -20,5 +28,8 @@ export default defineConfig({
   },
   build: { target: "esnext" },
   optimizeDeps: { esbuildOptions: { target: "esnext" } },
-  server: { port: 5173 },
+  // Koios no permite consultas directas desde el navegador (CORS): el servidor
+  // de Vite las reenvía. La web llama a /koios/... en su mismo origen.
+  server: { port: 5173, proxy: koiosProxy },
+  preview: { proxy: koiosProxy },
 });

@@ -40,7 +40,8 @@ function actualizarBotones() {
 // ---------- configuración ----------
 // Koios es un proveedor público y gratuito: no hace falta cuenta ni clave.
 // (Blockfrost cerró las cuentas nuevas y apaga Preview el 15/12/2026.)
-const KOIOS_URL = "https://preview.koios.rest/api/v1";
+// Pasa por el proxy de vite.config.js (Koios bloquea CORS desde el navegador).
+const KOIOS_URL = `${location.origin}/koios/api/v1`;
 const manana = new Date(Date.now() + 24 * 3600 * 1000);
 manana.setSeconds(0, 0);
 $("limite").value = new Date(manana.getTime() - manana.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
@@ -50,6 +51,17 @@ function armarContrato() {
   if (!wallet) { actualizarBotones(); return; }
   try {
     const provider = new KoiosProvider(KOIOS_URL);
+    // Con una URL y sin clave, Mesh igual manda "Authorization: Bearer undefined";
+    // Koios lo rechaza y Mesh devuelve "sin fondos" en silencio. Lo sacamos.
+    delete provider._axiosInstance.defaults.headers.Authorization;
+    // El KoiosProvider de Mesh 1.9 no implementa fetchCostModels: lo completamos
+    // con los parámetros de protocolo que publica Koios (orden V1, V2, V3).
+    provider.fetchCostModels = async () => {
+      const r = await fetch(`${KOIOS_URL}/cli_protocol_params`);
+      if (!r.ok) throw new Error(`Koios respondió ${r.status} al pedir los cost models.`);
+      const { costModels } = await r.json();
+      return [costModels.PlutusV1, costModels.PlutusV2, costModels.PlutusV3];
+    };
     contrato = new SenaContract({ fetcher: provider, submitter: provider, evaluator: provider, wallet, network: NETWORK });
     log(`Contrato listo. Dirección del contrato: <code>${contrato.scriptAddress.slice(0, 24)}…</code>`, "ok");
   } catch (e) {
