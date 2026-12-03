@@ -64,7 +64,26 @@ function armarContrato() {
       const { costModels } = await r.json();
       return [costModels.PlutusV1, costModels.PlutusV2, costModels.PlutusV3];
     };
-    contrato = new SenaContract({ fetcher: provider, submitter: provider, evaluator: provider, wallet, network: NETWORK });
+    // Algunas billeteras (Lace recién configurada) tardan en informar el colateral
+    // aunque ya exista. Si no lo informan, usamos un UTxO propio solo con ADA de
+    // 5 ADA o más, que es lo que exige Cardano para el colateral.
+    const walletConColateral = {
+      getUtxos: () => wallet.getUtxos(),
+      getChangeAddress: () => wallet.getChangeAddress(),
+      signTx: (tx) => wallet.signTx(tx, true), // firma parcial: el script no tiene clave
+      submitTx: (tx) => wallet.submitTx(tx),
+      getCollateral: async () => {
+        const propio = await wallet.getCollateral().catch(() => []);
+        if (propio.length > 0) return propio;
+        const utxos = await wallet.getUtxos();
+        const soloAda = utxos
+          .filter((u) => u.output.amount.length === 1 && u.output.amount[0].unit === "lovelace")
+          .filter((u) => BigInt(u.output.amount[0].quantity) >= 5_000_000n)
+          .sort((a, b) => (BigInt(a.output.amount[0].quantity) < BigInt(b.output.amount[0].quantity) ? -1 : 1));
+        return soloAda.slice(0, 1);
+      },
+    };
+    contrato = new SenaContract({ fetcher: provider, submitter: provider, evaluator: provider, wallet: walletConColateral, network: NETWORK });
     log(`Contrato listo. Dirección del contrato: <code>${contrato.scriptAddress.slice(0, 24)}…</code>`, "ok");
   } catch (e) {
     log(errorTexto(e), "error");

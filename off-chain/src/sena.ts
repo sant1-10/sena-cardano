@@ -278,7 +278,7 @@ export class SenaContract {
   };
 
   signAndSubmit = async (unsignedTx: string): Promise<string> => {
-    const signedTx = await this.input.wallet.signTx(unsignedTx);
+    const signedTx = await this.input.wallet.signTx(unsignedTx, true); // parcial: hay entradas del script
     return this.input.submitter.submitTx(signedTx);
   };
 }
