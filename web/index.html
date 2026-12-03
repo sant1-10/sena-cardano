@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seña en Cardano</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header>
+    <h1>Seña en Cardano</h1>
+    <p class="sub">El cliente deja una seña. El comercio la cobra antes de la fecha límite; si no, el cliente la recupera.</p>
+    <span class="badge">Red de prueba: Preview · datos vía Koios</span>
+  </header>
+
+  <main>
+    <section class="card" id="wallet">
+      <h2>1. Conectá tu billetera</h2>
+      <div id="walletButtons" class="row"></div>
+      <div id="walletInfo" class="info hidden">
+        <div><b>Dirección:</b> <code id="addr"></code></div>
+        <div><b>Saldo:</b> <span id="balance"></span> ADA</div>
+      </div>
+    </section>
+
+    <section class="card" id="dejar">
+      <h2>2. Dejar una seña (cliente)</h2>
+      <label>Dirección del comercio
+        <input id="comercio" placeholder="addr_test1..." />
+      </label>
+      <div class="row">
+        <label>Monto (ADA)
+          <input id="monto" type="number" min="2" step="0.5" value="5" />
+        </label>
+        <label>Fecha límite
+          <input id="limite" type="datetime-local" />
+        </label>
+      </div>
+      <button id="btnDejar" disabled>Dejar seña</button>
+    </section>
+
+    <section class="card" id="gestionar">
+      <h2>3. Cobrar o recuperar</h2>
+      <label>Código de la seña (hash de la transacción)
+        <input id="txHash" placeholder="64 caracteres hex" />
+      </label>
+      <button id="btnBuscar" class="secondary" disabled>Buscar seña</button>
+      <div id="senaInfo" class="info hidden"></div>
+      <div class="row">
+        <button id="btnCobrar" class="hidden">Cobrar (comercio)</button>
+        <button id="btnRecuperar" class="hidden">Recuperar (cliente)</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Estado</h2>
+      <div id="log"></div>
+    </section>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

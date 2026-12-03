@@ -1,0 +1,29 @@
+:root { --azul:#0033ad; --fondo:#f4f6fb; --texto:#1b1f2a; --gris:#6b7280; --ok:#0f7b3f; --warn:#a15c00; --err:#b42318; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fondo); color:var(--texto); }
+header { background:var(--azul); color:#fff; padding:28px 20px; text-align:center; }
+header h1 { margin:0 0 6px; font-size:1.8rem; }
+.sub { margin:0 auto 10px; max-width:640px; opacity:.9; }
+.badge { display:inline-block; background:#ffffff26; padding:4px 10px; border-radius:99px; font-size:.85rem; }
+main { max-width:720px; margin:20px auto; padding:0 16px 40px; display:grid; gap:16px; }
+.card { background:#fff; border-radius:14px; padding:18px 20px; box-shadow:0 1px 3px #0000001a; }
+.card h2 { margin:0 0 12px; font-size:1.1rem; }
+label { display:block; font-size:.9rem; color:var(--gris); margin-bottom:10px; flex:1; }
+input { display:block; width:100%; margin-top:4px; padding:10px 12px; font-size:1rem; border:1px solid #d0d5dd; border-radius:8px; color:var(--texto); }
+.row { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; }
+button { background:var(--azul); color:#fff; border:0; border-radius:8px; padding:11px 18px; font-size:1rem; cursor:pointer; }
+button:disabled { opacity:.45; cursor:not-allowed; }
+button.secondary { background:#e8edfb; color:var(--azul); }
+button.wallet { display:flex; align-items:center; gap:8px; }
+button.wallet img { width:22px; height:22px; }
+.hint { font-size:.82rem; color:var(--gris); margin:4px 0 0; }
+.info { margin-top:12px; padding:12px; background:var(--fondo); border-radius:8px; display:grid; gap:6px; font-size:.95rem; }
+code { word-break:break-all; font-size:.85rem; }
+.hidden { display:none !important; }
+.tag { font-size:.75rem; padding:2px 8px; border-radius:99px; margin-left:6px; }
+.tag.ok { background:#dcfae6; color:var(--ok); } .tag.warn { background:#fef0c7; color:var(--warn); }
+#log { display:grid; gap:6px; max-height:260px; overflow:auto; font-size:.9rem; }
+#log p { margin:0; padding:8px 10px; border-radius:6px; background:var(--fondo); }
+#log p span { color:var(--gris); font-size:.8rem; margin-right:6px; }
+#log p.ok { background:#ecfdf3; } #log p.warn { background:#fffaeb; } #log p.error { background:#fef3f2; color:var(--err); }
+#log a { color:var(--azul); }

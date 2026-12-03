@@ -22,3 +22,6 @@ node_modules/
 Thumbs.db
 
 resultado-tests.txt
+
+resultado-web.txt
+web/dist/
